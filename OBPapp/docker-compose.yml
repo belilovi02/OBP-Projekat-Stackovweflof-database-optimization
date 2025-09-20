@@ -1,0 +1,29 @@
+version: "3.9"
+
+services:
+  server:
+    build:
+      context: ./server
+    container_name: myapp_server
+    environment:
+      PORT: 5000
+      DB_DIALECT: mssql
+      DB_HOST: host.docker.internal   # spajanje iz kontejnera na Windows host
+      DB_PORT: 1433                   
+      DB_NAME: StackOverflow2013
+      DB_USER: appuser                # login koji sam kreirala u SSMS-u
+      DB_PASS: appuser         # lozinka
+      CORS_ORIGIN: http://localhost:5173
+    ports:
+      - "5000:5000"
+
+  client:
+    build:
+      context: ./client
+    container_name: myapp_client
+    environment:
+      VITE_API_URL: http://localhost:5000/api
+    ports:
+      - "5173:5173"
+    depends_on:
+      - server
